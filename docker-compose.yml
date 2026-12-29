@@ -1,0 +1,34 @@
+# MariaDB for the lab. Local development only.
+#   docker compose up -d       start
+#   docker compose down        stop (keeps data)
+#   docker compose down -v     stop and delete all data
+#
+# Two databases:
+#   txlab       used when you run the application and poke it by hand
+#   txlab_test  used by the integration tests (they delete rows freely)
+#
+# Host port 3310 so it does not clash with other MariaDB/MySQL containers (3306, 3307, ...).
+
+name: txlab
+
+services:
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: txlab
+      MARIADB_USER: txlab
+      MARIADB_PASSWORD: txlab
+      MARIADB_ROOT_PASSWORD: txlab-root
+    ports:
+      - "3310:3306"
+    volumes:
+      - txlab-data:/var/lib/mysql
+      - ./docker/mariadb-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  txlab-data:
