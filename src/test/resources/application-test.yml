@@ -1,0 +1,4 @@
+# Active in every integration test (see LabTest). Same server, separate database.
+spring:
+  datasource:
+    url: jdbc:mariadb://localhost:3310/txlab_test

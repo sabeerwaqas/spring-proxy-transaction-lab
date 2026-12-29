@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: txlab
+  datasource:
+    url: jdbc:mariadb://localhost:3310/txlab
+    username: txlab
+    password: txlab # local docker-compose only
+  jpa:
+    open-in-view: false   # same as the WowBuddies backend: no session kept open during web requests
+    hibernate:
+      ddl-auto: validate  # Flyway owns the schema
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  port: 8090
+
+# The lab's "eyes". These loggers show what the proxy and transaction manager are doing.
+logging:
+  level:
+    # Every SQL statement Hibernate sends to the database.
+    org.hibernate.SQL: debug
+    # "Getting transaction for [...]" / "Completing transaction for [...]": the interceptor at work.
+    org.springframework.transaction.interceptor: trace
+    # "Creating new transaction", "Participating in existing transaction", "Committing", "Rolling back".
+    org.springframework.orm.jpa.JpaTransactionManager: debug
